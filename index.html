@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Forja Gym</title>
+<meta name="description" content="App de gimnasio: rutinas, entrenos, récords y rangos por músculo.">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Forja">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" class="onboarding">
+  <header class="topbar">
+    <span class="brand">FORJA</span>
+    <div class="top-actions">
+      <button id="profileBtn" type="button" data-act="profile" aria-label="Perfil y ajustes"></button>
+    </div>
+  </header>
+  <div id="demoBar" hidden><span>Modo demo: datos de ejemplo</span><button class="link" type="button" data-act="demo-exit">Salir</button></div>
+  <main id="view"></main>
+  <nav class="tabs" aria-label="Secciones">
+    <button class="tab" type="button" data-act="go" data-v="inicio" data-icon="home"><i></i><span>Inicio</span></button>
+    <button class="tab" type="button" data-act="go" data-v="rangos" data-icon="shield"><i></i><span>Rangos</span></button>
+    <button class="tab" type="button" data-act="go" data-v="entrenar" data-icon="dumbbell"><i></i><span>Entrenar</span></button>
+    <button class="tab" type="button" data-act="go" data-v="progreso" data-icon="chart"><i></i><span>Progreso</span></button>
+  </nav>
+  <div id="session" hidden></div>
+  <div id="overlays"></div>
+  <div id="toasts" role="status" aria-live="polite"></div>
+  <div id="splash">
+    <span class="brand big">FORJA</span>
+    <div class="spinner"></div>
+    <p>Cargando tus datos…</p>
+    <button class="btn" id="splashRetry" type="button" data-act="splash-retry" hidden>Reintentar</button>
+    <button class="btn ghost" id="splashLocal" type="button" data-act="splash-local" hidden>Usar solo en este dispositivo</button>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="ui.js"></script>
+<script src="anim.js"></script>
+<script src="views.js"></script>
+<script src="workout.js"></script>
+<script src="main.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
