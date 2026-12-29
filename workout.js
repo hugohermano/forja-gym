@@ -64,13 +64,11 @@ function setRow(e, ex, s, i, j, prev) {
     <span class="reps"><input id="r-${i}-${j}" aria-label="${repsLabel(ex)}, serie ${j + 1}" inputmode="numeric" data-oninput="s-set" data-i="${i}" data-j="${j}" data-k="reps" value="${esc(s.reps)}" placeholder="${e.min}-${e.max}">${s.rpe ? `<small>RPE ${fmtNum(s.rpe)}</small>` : ''}</span>
     <button type="button" class="check" data-act="s-check" data-i="${i}" data-j="${j}" aria-pressed="${s.done}" aria-label="Serie ${j + 1} hecha">${icon('check', 18)}</button></div>`;
 }
-/* botones, consejo y series: lo mismo en las dos vistas */
+/* botones y series: lo mismo en las dos vistas */
 function exerciseBlock(e, i, rank) {
   const ex = getEx(e.exId), prev = lastPerformance(e.exId), note = noteOf(e.exId), v = rank && stats().best.get(e.exId)?.v;
   const chip = (act, ic, label) => `<button type="button" class="chip" data-act="${act}" data-i="${i}" data-id="${esc(e.exId)}">${icon(ic, 15)}${label}</button>`;
-  return `${rank ? '' : `<p class="s-tip">${esc(ex.tip)}</p>`}
-    <div class="s-acts">${v != null ? badge(v, 34) : ''}${chip('exercise', 'play', 'Tutorial')}${chip('s-swap', 'swap', 'Reemplazar')}${chip('s-rest', 'timer', 'Descanso: ' + elapsed(e.rest * 1000))}${chip('s-note', 'edit', 'Notas')}</div>
-    ${rank && ex.tip ? `<p class="s-tip">${esc(ex.tip)}</p>` : ''}
+  return `<div class="s-acts">${v != null ? badge(v, 34) : ''}${chip('exercise', 'play', 'Tutorial')}${chip('s-swap', 'swap', 'Reemplazar')}${chip('s-rest', 'timer', 'Descanso: ' + elapsed(e.rest * 1000))}${chip('s-note', 'edit', 'Notas')}</div>
     ${note ? `<button type="button" class="s-note" data-act="s-note" data-i="${i}">${icon('edit', 14)}<span>${esc(note)}</span></button>` : ''}
     <div class="s-table">
       <div class="set-row head"><span>Serie</span><span>Previa</span><span>${ex.type === 't' ? '' : weightLabel(ex)}</span><span>${ex.type === 't' ? 'Seg' : 'Repes'}</span>${e.why ? `<button type="button" class="why" data-act="s-why" data-i="${i}" aria-label="Sobrecarga progresiva: ${esc(e.why)}">${icon(e.up ? 'arrowUp' : 'info', 16)}</button>` : '<span></span>'}</div>
@@ -222,8 +220,9 @@ ACT['s-swap'] = el => {
   openPicker(([exId]) => {
     const done = old.sets.filter(s => s.done), range = getEx(exId).type === was.type ? {min: old.min, max: old.max} : defaultRange(exId);
     const fresh = buildExercise({exId, ...range, rest: old.rest, sets: Math.max(1, old.sets.length - done.length)});
+    fresh.before = done.length + (old.before || 0); // series que ya llevaba este hueco de la rutina
     closeAllSheets();
-    if (done.length) { old.sets = done; S.draft.exercises.splice(i + 1, 0, fresh); S.draft.at = i + 1; toast('Las series que ya hiciste se quedan guardadas.'); }
+    if (done.length) { old.sets = done; old.left = true; S.draft.exercises.splice(i + 1, 0, fresh); S.draft.at = i + 1; toast('Las series que ya hiciste se quedan guardadas.'); }
     else S.draft.exercises[i] = fresh;
     Store.saveDraft(); renderSession(1);
   }, {title: 'Reemplazar por…', muscle: was.m, skip: old.exId});
@@ -269,7 +268,7 @@ function menuHtml(i) {
     ${last ? `<div class="two"><button class="btn" data-act="s-move" data-i="${i}" data-d="-1"${i ? '' : ' disabled'}>${icon('back', 18)} Antes</button>
       <button class="btn" data-act="s-move" data-i="${i}" data-d="1"${i < last ? '' : ' disabled'}>Después ${icon('chevron', 18)}</button></div>` : ''}
     <button class="btn danger block" data-act="s-remove" data-i="${i}">Quitar del entreno</button>
-    <p class="muted tiny s-only">Estos cambios son solo para el entreno de hoy.</p>`;
+    ${draftRoutine(S.draft) ? '<p class="muted tiny s-only">Al terminar podrás guardar estos cambios en tu rutina.</p>' : ''}`;
 }
 ACT['s-menu'] = el => { openSheet(menuHtml(+el.dataset.i), {title: getEx(S.draft.exercises[+el.dataset.i].exId).name}).id = 'sMenu'; };
 ACT['s-step'] = el => {
@@ -371,15 +370,50 @@ ACT['s-finish'] = async () => {
   const ups = Object.keys(afterM).filter(m => !beforeM[m] || rankLabel(afterM[m].v) !== rankLabel(beforeM[m].v) && afterM[m].v > beforeM[m].v)
     .map(m => ({m, from: beforeM[m]?.v ?? null, to: afterM[m].v})).sort((a, b) => b.to - a.to);
 
+  const change = routineChange(d);
   Store.save('workouts', workout);
   Store.clearDraft();
   closeSession(true);
   render();
   notice([]);
-  showSummary(workout, ups, records);
+  showSummary(workout, ups, records, change);
 };
 
-function showSummary(w, ups, records) {
+/* ---------- llevar a la rutina lo que cambiaste entrenando ---------- */
+const draftRoutine = d => S.routines.find(r => r.id === d?.routineId);
+function routineChange(d) {
+  const r = draftRoutine(d);
+  if (!r) return null;
+  // un ejercicio reemplazado a medias («left») sale de la rutina; el nuevo entra con las series de los dos
+  const items = d.exercises.filter(e => !e.left).map(e => ({exId: e.exId, sets: clamp(e.sets.length + (e.before || 0), 1, 12), min: e.min, max: e.max, rest: e.rest}));
+  const was = r.items.map(i => ({exId: i.exId, sets: i.sets || 3, min: i.min || 8, max: i.max || 12, rest: i.rest || S.profile.restDefault || 120}));
+  if (!items.length || JSON.stringify(items) === JSON.stringify(was)) return null;
+  const name = i => getEx(i.exId).name, left = [...was], kept = [], lines = [];
+  for (const now of items) {
+    const k = left.findIndex(i => i.exId === now.exId);
+    if (k < 0) { lines.push(`Nuevo: ${name(now)}`); continue; }
+    const [old] = left.splice(k, 1), unit = getEx(now.exId).type === 't' ? 's' : 'reps', diff = [];
+    kept.push(old);
+    if (old.sets !== now.sets) diff.push(`${old.sets} → ${plural(now.sets, 'serie')}`);
+    if (old.min !== now.min || old.max !== now.max) diff.push(`${old.min}-${old.max} → ${now.min}-${now.max} ${unit}`);
+    if (old.rest !== now.rest) diff.push(`descanso ${elapsed(old.rest * 1000)} → ${elapsed(now.rest * 1000)}`);
+    if (diff.length) lines.push(`${name(now)}: ${diff.join(', ')}`);
+  }
+  lines.push(...left.map(i => `Fuera: ${name(i)}`));
+  if (kept.some((old, i) => was.filter(x => kept.includes(x))[i] !== old)) lines.push('Otro orden de ejercicios');
+  return {id: r.id, name: r.name, items, lines};
+}
+let pendingChange = null;
+ACT['routine-keep'] = el => {
+  const r = S.routines.find(x => x.id === pendingChange?.id);
+  if (!r) return;
+  r.items = pendingChange.items;
+  Store.save('routines', r);
+  el.closest('.keep').innerHTML = `<p class="kept">${icon('check', 18)} Guardado en «${esc(r.name)}»</p>`;
+};
+
+function showSummary(w, ups, records, change = null) {
+  pendingChange = change;
   const el = document.createElement('div');
   el.className = 'summary';
   const sparks = Array.from({length: 36}, (_, i) => `<i style="--a:${i * 10}deg;--d:${90 + (i * 37) % 110}px;--t:${(i % 6) * .05}s;background:${['#ecd39c', '#d6b26e', '#f5f1e8', '#a8854a'][i % 4]}"></i>`).join('');
@@ -387,6 +421,8 @@ function showSummary(w, ups, records) {
     <div class="burst"><span class="burst-core">${icon('trophy', 56)}</span>${sparks}</div>
     <h1>¡Entreno completado!</h1><p class="muted">${esc(w.name)}</p>
     ${workoutTiles(w)}
+    ${change ? `<section class="card keep"><h3>Hoy cambiaste «${esc(change.name)}»</h3><ul>${change.lines.slice(0, 5).map(l => `<li>${esc(l)}</li>`).join('')}${change.lines.length > 5 ? `<li>y ${change.lines.length - 5} más</li>` : ''}</ul>
+      <button class="btn outline block" data-act="routine-keep">Guardar en la rutina</button></section>` : ''}
     ${ups.length ? `<h2 class="sec">Subiste de rango</h2><div class="list">${ups.slice(0, 6).map(u => `<div class="row-card up">
         ${badge(u.from, 34)}<span class="arrow">${icon('chevron', 16)}</span>${badge(u.to, 48)}
         <span class="grow"><b>${MUSCLES[u.m].name}</b><small style="color:${rankInfo(u.to).color}">${rankLabel(u.to)}</small></span></div>`).join('')}</div>` : ''}

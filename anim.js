@@ -98,6 +98,7 @@ const ANIMS = {};
   const incline = [['bench', 66, 112, 116, 141], ['bench', 116, 142, 136, 142], ['post', 86, 126, 80, 180], ['post', 128, 146, 128, 180]];
   add('press-banca', [{...FLAT, h: [74, 79]}, {h: [82, 116]}], {props: [...flat, ['bar', 'hands', 13]], labels: PUSH});
   add('press-inclinado', [{hip: [122, 132], t: -60, f: [152, 175], h: [86, 59]}, {h: [94, 102]}], {props: [...incline, ['bar', 'hands', 13]], labels: PUSH});
+  add('press-inc-multipower', [{hip: [122, 132], t: -60, f: [152, 175], h: [88, 59]}, {h: [88, 100]}], {props: [['rail', 88, 20, 88, 180], ...incline, ['bar', 'hands', 13]], labels: PUSH});
   add('press-declinado', [{hip: [118, 120], t: -105, f: [150, 150], h: [76, 82]}, {h: [85, 117]}],
     {props: [['bench', 66, 146, 122, 131], ['post', 80, 146, 80, 180], ['post', 120, 134, 130, 180], ['roller', 'ankle', 7], ['bar', 'hands', 13]], labels: PUSH});
   add('press-banca-manc', [{...FLAT, h: [72, 79]}, {h: [84, 117]}], {props: [...flat, ['db', 'end']], labels: PUSH});
@@ -110,6 +111,9 @@ const ANIMS = {};
   add('cruces-polea', [{e: [142, 46], h: [163, 33]}, {e: [128, 76], h: [103, 96]}],
     {view: 'front', props: [['post', 186, 8, 186, 180], ['post', 14, 8, 14, 180], ['cable', [184, 14], 'hand'], ['cable', [16, 14], 'hand2'], ['db', 'grip']],
       labels: ['Junta las manos · suelta el aire', 'Abre despacio · toma aire']});
+  add('cruces-polea-baja', [{e: [134, 75], h: [152, 92]}, {e: [127, 73], h: [104, 64]}],
+    {view: 'front', props: [['post', 186, 8, 186, 180], ['post', 14, 8, 14, 180], ['cable', [184, 172], 'hand'], ['cable', [16, 172], 'hand2'], ['db', 'grip']],
+      labels: ['Sube y junta las manos · suelta el aire', 'Baja despacio · toma aire']});
   add('pec-deck', [{shY: 86, hipY: 134, k: [120, 144], f: [120, 175], e: [145, 90], h: [147, 65]}, {e: [113, 96], h: [105, 70]}],
     {view: 'front', props: [['box', 82, 138, 36, 9], ['post', 100, 147, 100, 180], ['box', 86, 72, 28, 62], ['forepad']],
       labels: ['Junta los brazos · suelta el aire', 'Abre despacio · toma aire']});
@@ -142,6 +146,8 @@ const ANIMS = {};
   add('jalon-neutro', [{shY: 92, hipY: 140, k: [118, 151], f: [118, 175], e: [122, 68], h: [122, 43]}, {e: [128, 118], h: [124, 92]}],
     {view: 'front', back: true, props: [['box', 82, 143, 36, 9], ['post', 100, 152, 100, 180], ['cable', [100, 0], 'hands'], ['barW', 6], ['db', 'flat'], ['padF', 70, 143, 60, 8]],
       labels: ['Baja los codos · suelta el aire', 'Sube controlando · toma aire']});
+  add('jalon-mano', [{hip: [92, 138], t: -8, f: [136, 175], h: [104, 42], h2: [122, 136]}, {t: -10, h: [98, 98], h2: [122, 136]}],
+    {props: [['box', 74, 143, 36, 8], ['post', 92, 151, 92, 180], ['cable', [116, 8], 'hand'], ['pad', 'knee', -2, -10, 18, 8], ['db', 'grip', 'near']], labels: PULL});
   add('pullover-polea', [{hip: [86, 101], t: 22, nk: -8, f: [92, 175], ar: [148, 148]}, {ar: [10, 10]}],
     {props: [['post', 174, -2, 174, 180], ['cable', [170, 0], 'hand'], ['db', 'grip']], labels: ['Baja con los brazos rectos · suelta el aire', 'Sube despacio · toma aire']});
   add('remo-barra', [{hip: [78, 108], t: 60, nk: -22, f: [94, 175], h: [122, 132]}, {h: [102, 101]}], {props: [['bar', 'hands', 14]], labels: PULL});
@@ -150,6 +156,10 @@ const ANIMS = {};
     {props: [['bench', 50, 138, 162, 138], ['post', 62, 141, 62, 180], ['post', 150, 141, 150, 180], ['db', 'flat', 'near']], labels: PULL});
   add('remo-polea', [{hip: [70, 144], t: 12, f: [143, 140], ft: -80, h: [129, 112]}, {t: -8, h: [80, 121]}],
     {props: [['box', 50, 150, 62, 8], ['post', 58, 158, 58, 180], ['post', 104, 158, 104, 180], ['bench', 149, 122, 155, 156], ['post', 188, 126, 188, 180], ['cable', [186, 128], 'hand'], ['db', 'grip']], labels: PULL});
+  add('remo-polea-mano', [{hip: [70, 144], t: 10, f: [143, 140], ft: -80, h: [128, 112], h2: [104, 134]}, {t: -4, h: [80, 121], h2: [102, 134]}],
+    {props: [['box', 50, 150, 62, 8], ['post', 58, 158, 58, 180], ['post', 104, 158, 104, 180], ['bench', 149, 122, 155, 156], ['post', 188, 126, 188, 180], ['cable', [186, 128], 'hand'], ['db', 'grip', 'near']], labels: PULL});
+  const PRONE = {hip: [80, 116], t: 52, nk: -14, f: [58, 168], ft: 62}, prone = [['bench', 88, 130, 122, 103], ['post', 104, 120, 104, 180], ['post', 84, 179, 126, 179]];
+  add('remo-inclinado-manc', [{...PRONE, h: [118, 137]}, {h: [98, 106]}], {props: [...prone, ['db', 'end']], labels: PULL});
   add('remo-maquina', [{hip: [80, 132], t: 10, f: [116, 175], h: [130, 94]}, {h: [88, 103]}],
     {props: [['bench', 101, 86, 99, 116], ['post', 101, 118, 106, 180], ['box', 64, 138, 34, 8], ['post', 80, 146, 80, 180], ['post', 152, 34, 152, 180], ['lever', [152, 34], 'hand'], ['db', 'grip']], labels: PULL});
 
@@ -165,6 +175,8 @@ const ANIMS = {};
   /* hombros */
   add('press-militar', [{...STAND, nk: 0, h: [110, 52]}, {h: [115, 26], nk: -14}, {h: [102, 0], nk: 4}],
     {props: [['bar', 'hands', 13]], labels: ['Sube sobre la cabeza · suelta el aire', 'Baja al pecho · toma aire']});
+  add('press-militar-multipower', [{hip: [90, 134], t: -6, f: [128, 175], h: [101, 78]}, {h: [101, 37]}],
+    {props: [['rail', 101, 6, 101, 180], ['bench', 74, 84, 79, 134], ['box', 76, 140, 30, 8], ['post', 88, 148, 88, 180], ['bar', 'hands', 13]], labels: ['Empuja hacia arriba · suelta el aire', 'Baja hasta la barbilla · toma aire']});
   const SEAT = {shY: 86, hipY: 134, headY: 71, k: [118, 144], f: [118, 175]};
   const seat = [['box', 86, 74, 28, 62], ['box', 82, 138, 36, 9], ['post', 100, 147, 100, 180]];
   const overhead = ['Empuja hacia arriba · suelta el aire', 'Baja a los hombros · toma aire'];
@@ -177,6 +189,8 @@ const ANIMS = {};
   add('elevaciones-lat', [{a: [9, 6]}, {a: [91, 94]}], {view: 'front', props: [['db', 'end']], labels: raise});
   add('elev-lat-polea', [{a: [-6, -16], e2: [63, 75], h2: [46, 90]}, {a: [91, 91]}],
     {view: 'front', props: [['post', 42, 20, 42, 180], ['cable', [46, 172], 'hand'], ['db', 'grip', 'near']], labels: raise});
+  add('elev-lat-maquina', [{...SEAT, e: [123, 112], h: [128, 88]}, {e: [143, 83], h: [147, 60]}],
+    {view: 'front', props: [...seat, ['pad', 'elbow', 5, 0, 9, 18], ['pad', 'elbow2', -5, 0, 9, 18]], labels: raise});
   add('elev-lat-inclinado', [{shY: 82, hipY: 118, headY: 68, k: [116, 146], f: [119, 175], e: [123, 106], h: [124, 131]}, {e: [143, 80], h: [167, 77]}],
     {view: 'front', back: true, props: [['box', 77, 72, 46, 60], ['post', 100, 130, 100, 180], ['db', 'end']], labels: raise});
   add('elevaciones-front', [{...STAND, ar: [6, 8]}, {ar: [92, 94]}], {props: [['db', 'end']], labels: raise});
@@ -212,6 +226,9 @@ const ANIMS = {};
     {props: [['bench', 86, 98, 110, 116], ['post', 103, 114, 118, 180], ['box', 56, 138, 30, 8], ['post', 70, 146, 70, 180], ['lever', [106, 111], 'hand'], ['db', 'grip']], labels: CURL});
   add('curl-polea', [{hip: [88, 99], t: 0, f: [88, 175], ar: [6, 16]}, {ar: [12, 146]}],
     {props: [['post', 172, 150, 172, 180], ['cable', [168, 170], 'hand'], ['db', 'grip']], labels: CURL});
+  add('curl-bayesiano', [{hip: [112, 99], t: 6, f: [124, 175], f2: [94, 175], ar: [-34, -28], ar2: [4, 12]}, {ar: [-20, 128]}],
+    {props: [['post', 26, 130, 26, 180], ['cable', [30, 166], 'hand'], ['db', 'grip', 'near']], labels: CURL});
+  add('curl-arana', [{...PRONE, ar: [4, 8]}, {ar: [6, 138]}], {props: [...prone, ['db', 'end']], labels: CURL});
   add('curl-concentrado', [{hip: [70, 132], t: 40, nk: -14, f: [114, 175], ar: [10, 14], h2: [106, 134]}, {ar: [10, 140]}],
     {props: [['box', 50, 138, 36, 8], ['post', 68, 146, 68, 180], ['db', 'end', 'near']], labels: CURL});
 
@@ -226,6 +243,9 @@ const ANIMS = {};
   const tower = [['post', 176, 14, 176, 180], ['rail', 120, 14, 176, 14]];
   add('extension-polea', [PD, {ar: [6, 8]}], {props: [...tower, ['cable', [120, 16], 'hand'], ['db', 'grip']], labels: pushdown});
   add('extension-cuerda', [PD, {ar: [6, 8]}], {props: [...tower, ['cable', [120, 16], 'hand', 'rope']], labels: pushdown});
+  add('extension-polea-mano', [{...PD, ar2: [4, 10]}, {ar: [6, 8]}], {props: [...tower, ['cable', [120, 16], 'hand'], ['db', 'grip', 'near']], labels: pushdown});
+  add('extension-overhead-polea', [{hip: [96, 100], t: 18, nk: -4, f: [120, 175], f2: [80, 175], ar: [158, 164]}, {ar: [158, 285]}],
+    {props: [['post', 24, 14, 24, 180], ['cable', [28, 62], 'hand', 'rope']], labels: ['Dobla los codos tras la cabeza · toma aire', 'Estira los brazos · suelta el aire']});
   add('extension-overhead', [{...STAND, ar: [176, 182]}, {ar: [176, 322]}],
     {props: [['db', 'hammer', 'near']], labels: ['Baja tras la cabeza · toma aire', 'Extiende arriba · suelta el aire']});
   add('patada-triceps', [{hip: [82, 104], t: 74, nk: -18, f: [98, 175], f2: [66, 175], ar: [-78, 2], h2: [133, 137]}, {ar: [-78, -80]}],
@@ -254,6 +274,8 @@ const ANIMS = {};
   add('elev-piernas', [{hip: [100, 96], t: 0, h: [100, -2], lg: [3, 0], ft: 60}, {hip: [92, 95], t: 10, lg: [96, 92], ft: 20}],
     {props: [['post', 58, -16, 58, 180], ['rail', 58, -16, 100, -16], ['rail', 100, -16, 100, -2], ['peg', 100, -2]],
       labels: ['Sube las piernas sin balanceo · suelta el aire', 'Baja lento · toma aire']});
+  add('elev-piernas-tumbado', [{hip: [92, 170], t: -90, nk: 0, h: [95, 175], lg: [92, 92], ft: -80}, {lg: [172, 174], ft: -162}],
+    {props: [['mat', 24, 179, 156]], labels: ['Sube las piernas · suelta el aire', 'Baja sin tocar el suelo · toma aire']});
   add('rueda', [{k: [62, 175], f: [28, 170], ft: 105, hip: [68, 137], t: 64, nk: -25, h: [124, 167]}, {hip: [93, 152], t: 87, h: [188, 168]}],
     {props: [['mat', 40, 179, 90], ['wheel']], labels: ['Rueda al frente sin arquear · toma aire', 'Vuelve con el abdomen · suelta el aire']});
   add('russian-twist', [{shY: 118, hipY: 167, headY: 103, k: [124, 137], f: [117, 171], e: [104, 142], h: [71, 155], e2: [62, 135], h2: [61, 157]},
@@ -285,6 +307,9 @@ const ANIMS = {};
   add('zancadas', [{hip: [84, 99], t: 0, f: [84, 175], f2: [84, 175], ft2: 12, ar: [0, 2]}, {hip: [93, 106], t: 2, f: [115, 165]},
     {hip: [102, 134], t: 4, f: [134, 175], f2: [62, 167], ft2: 75}],
     {props: [['db', 'end']], labels: ['Paso largo y baja · toma aire', 'Empuja y vuelve · suelta el aire']});
+  add('zancada-inversa', [{hip: [118, 99], t: 0, f: [118, 175], f2: [118, 175], ft2: 12, ar: [0, 2]}, {hip: [106, 106], t: 2, f: [118, 175], f2: [80, 165], ft2: 45},
+    {hip: [88, 134], t: 6, f: [120, 175], f2: [48, 167], ft2: 75}],
+    {props: [['db', 'end']], labels: ['Paso atrás y baja · toma aire', 'Empuja con la de delante · suelta el aire']});
   add('subida-cajon', [{hip: [92, 99], t: 4, f: [96, 175], f2: [86, 175], ar: [0, 2]}, {hip: [100, 106], t: 22, f: [126, 134]},
     {hip: [123, 60], t: 2, f: [126, 134], f2: [119, 134]}],
     {props: [['box', 110, 139, 46, 41], ['db', 'end']], thumb: .5, labels: ['Sube con la pierna de arriba · suelta el aire', 'Baja controlando · toma aire']});
@@ -297,12 +322,17 @@ const ANIMS = {};
   const hinge = ['Cadera atrás y espalda recta · toma aire', 'Sube apretando glúteos · suelta el aire'];
   add('rdl', [{...STAND, nk: 0, ar: [4, 4]}, {hip: [79, 106], t: 70, nk: -28, ar: [-12, -12]}], {props: [['bar', 'hands', 15]], labels: hinge});
   add('rdl-manc', [{...STAND, nk: 0, ar: [4, 4]}, {hip: [79, 106], t: 70, nk: -28, ar: [-12, -12]}], {props: [['db', 'end']], labels: hinge});
+  add('rdl-una-pierna', [{...STAND, nk: 0, ar: [4, 4], lg2: [-4, -10], ft2: 24}, {hip: [92, 101], t: 76, nk: -26, ar: [-4, -4], lg2: [-80, -82], ft2: 96}],
+    {props: [['db', 'end']], labels: hinge});
   add('curl-femoral', [{hip: [92, 127], t: 90, nk: -35, lg: [-90, -90], ft: 110, h: [150, 146]}, {lg: [-90, -212], ft: 200}],
     {props: [['bench', 62, 138, 156, 138], ['post', 80, 142, 80, 180], ['post', 144, 142, 144, 180], ['roller', 'ankle', -8]],
       labels: ['Dobla las rodillas · suelta el aire', 'Baja lento · toma aire']});
   add('curl-femoral-sentado', [{hip: [78, 122], t: -12, lg: [90, 82], ft: -80, h: [82, 124]}, {lg: [90, -14], ft: 10}],
     {props: [['bench', 62, 74, 69, 122], ['box', 64, 129, 46, 8], ['post', 86, 137, 86, 180], ['pad', 'knee', -8, -11, 16, 8], ['roller', 'ankle', -8]],
       labels: ['Lleva los talones atrás · suelta el aire', 'Vuelve lento · toma aire']});
+  add('curl-femoral-pie', [{hip: [98, 99], t: 12, f2: [98, 175], ft2: 12, lg: [2, -4], ft: 14, h: [142, 86]}, {lg: [0, -100], ft: 112}],
+    {props: [['post', 146, 60, 146, 180], ['rail', 142, 86, 146, 86], ['lever', [112, 136], 'ankle'], ['post', 112, 136, 112, 180], ['roller', 'ankle', -8]],
+      labels: ['Lleva el talón arriba · suelta el aire', 'Baja lento · toma aire']});
   add('curl-nordico', [{k: [100, 174], f: [63, 172], ft: 170, hip: [100, 135], t: 0, nk: 0, er: [8, 23], hr: [23, 14]}, {hip: [135.3, 157.5], t: 66, nk: -24, er: [12, 23], hr: [22, 37]}],
     {props: [['mat', 50, 179, 160], ['post', 63, 164, 63, 180], ['pad', 'ankle', 0, -9, 22, 8]], labels: ['Baja lo más lento posible · toma aire', 'Vuelve ayudándote con las manos · suelta el aire']});
 
@@ -310,6 +340,8 @@ const ANIMS = {};
   const bridge = ['Sube apretando glúteos · suelta el aire', 'Baja controlando · toma aire'];
   add('hip-thrust', [{hip: [100, 156], t: -48, nk: 18, f: [146, 175], h: 'hips'}, {hip: [112, 124], t: -90, nk: 32}],
     {props: [['box', 28, 130, 40, 10], ['post', 36, 140, 36, 180], ['post', 60, 140, 60, 180], ['bar', 'hips', 15]], labels: bridge});
+  add('hip-thrust-maq', [{hip: [100, 156], t: -48, nk: 18, f: [146, 175], h: 'hips'}, {hip: [112, 124], t: -90, nk: 32}],
+    {props: [['box', 28, 130, 40, 10], ['post', 36, 140, 36, 180], ['post', 60, 140, 60, 180], ['post', 178, 120, 178, 180], ['lever', [178, 124], 'hips'], ['pad', 'hips', 0, -3, 20, 11]], labels: bridge});
   add('peso-muerto-sumo', [{shY: 106, hipY: 130, headY: 93, k: [141, 142], f: [144, 175], e: [115, 133], h: [111, 160]},
     {shY: 53, hipY: 101, headY: 38, k: [124, 138], f: [142, 175], e: [115, 79], h: [111, 104]}],
     {view: 'front', props: [['barF', 36]], labels: ['Empuja el suelo abriendo rodillas · suelta el aire', 'Baja con la espalda recta · toma aire']});

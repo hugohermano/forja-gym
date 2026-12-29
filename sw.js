@@ -1,5 +1,5 @@
 /* Guarda la app entera en el móvil. Hay que cambiar VERSION en cada actualización: es lo que avisa de que hay algo nuevo. */
-const VERSION = '2026-12-28.1';
+const VERSION = '2026-12-29.1';
 const CACHE = 'forja-' + VERSION;
 const FILES = ['./', 'styles.css', 'data.js', 'core.js', 'ui.js', 'anim.js', 'views.js', 'workout.js', 'main.js', 'pwa.js', 'manifest.webmanifest',
   'fonts/fonts.css', 'fonts/outfit.woff2', 'fonts/manrope.woff2', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];

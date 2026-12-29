@@ -95,6 +95,9 @@ VIEWS.inicio = () => {
 
   ${todayCard(nextRoutine())}
 
+  ${backupDue() ? `<section class="card remind"><div class="card-head"><span class="row-icon">${icon('shield', 20)}</span><span class="grow"><b>Guarda una copia</b><small>Llevas más de dos semanas sin hacerla. Si borras la app sin copia, pierdes tus datos.</small></span></div>
+    <div class="two"><button class="btn small" data-act="backup-later">Ahora no</button><button class="btn small primary" data-act="backup">Guardar copia</button></div></section>` : ''}
+
   <button class="card week-card" data-act="streak">
     <span class="card-head"><span><span class="kicker">Esta semana</span><strong class="count">${done.size}<small>de ${goal} entrenos</small></strong></span>
       <span class="streak-pill">${icon('flame', 16)} ${streak ? plural(streak, 'semana') + ' de racha' : 'Empieza tu racha'}</span></span>
@@ -106,7 +109,7 @@ VIEWS.inicio = () => {
     <span class="rank-meta">
       <span class="kicker">Rango global</span>
       <strong class="rank-name" style="color:${info ? info.color : 'var(--ink)'}">${info ? info.label : 'Sin rango'}</strong>
-      ${info ? bar(info.progress, info.color) + `${info.nextLabel ? `<small>Siguiente: ${info.nextLabel}</small>` : ''}<small>Por encima del ~${percentile(v)}% (estimado)</small>`
+      ${info ? bar(info.progress, info.color) + `${info.nextLabel ? `<small>Siguiente: ${info.nextLabel}</small>` : ''}`
         : '<small>Registra tu primer entreno para descubrirlo.</small>'}
     </span>
   </button>
@@ -130,16 +133,10 @@ const workoutTiles = w => `<div class="tiles">${w.duration ? `<div><b>${w.durati
     <div><b>${bigNum(toUnit(workoutVolume(w)))}</b><span>${units()}</span></div><div><b>${workoutSets(w)}</b><span>${workoutSets(w) === 1 ? 'Serie' : 'Series'}</span></div></div>`;
 
 ACT.streak = () => {
-  const goal = S.profile.weeklyGoal || 3, streak = streakWeeks(S.workouts, goal);
-  const map = trainedDaysByWeek(S.workouts);
-  let bestRun = 0, run = 0;
-  const first = sortedWorkouts().at(-1);
-  if (first) for (let w = weekStart(new Date(first.date)); w <= new Date(); w = addDays(w, 7)) {
-    run = (map.get(dayKey(w))?.size || 0) >= goal ? run + 1 : 0;
-    bestRun = Math.max(bestRun, run);
-  }
+  const goal = S.profile.weeklyGoal || 3, {run: streak, best: bestRun} = streakRuns(S.workouts, goal);
   openSheet(`<div class="streak-hero"><span class="big-flame ${streak ? 'on' : ''}">${icon('flame', 96)}</span>
-      <b>${streak}</b><span>${streak === 1 ? 'semana seguida' : 'semanas seguidas'} cumpliendo ${goal} entrenos</span></div>
+      <b>${streak}</b><span>${streak === 1 ? 'semana' : 'semanas'} cumpliendo ${plural(goal, 'entreno')}</span></div>
+    <p class="muted s-only">Si fallas una semana suelta, la racha sigue. Se pierde si fallas dos seguidas.</p>
     <div class="tiles"><div><b>${bestRun}</b><span>Mejor racha</span></div><div><b>${S.workouts.length}</b><span>${S.workouts.length === 1 ? 'Entreno' : 'Entrenos'} en total</span></div></div>
     <div class="card">${heatmap(16)}</div>`, {title: 'Tu racha'});
 };
@@ -178,9 +175,8 @@ VIEWS.rangos = () => {
 ACT['rank-tab'] = el => { UI.rankTab = el.dataset.v; render(); };
 ACT['rank-info'] = () => openSheet(`
   <p class="muted">Cada ejercicio compara tu fuerza con tu peso corporal y tu sexo. Cada músculo toma tu mejor ejercicio, y el rango global promedia tus zonas. Del Hierro al Campeón hay tres divisiones (I, II, III).</p>
-  <div class="list">${RANKS.map((r, i) => `<div class="row-card">${badge(i, 46)}<span class="grow"><b style="color:${r.color}">${r.name}</b>
-    <small>Por encima del ~${PERCENTILES[i]}%</small></span></div>`).reverse().join('')}</div>
-  <p class="note">Los umbrales y porcentajes son estimaciones orientativas de Forja, no una estadística oficial.</p>`, {title: 'Rangos'});
+  <div class="list">${RANKS.map((r, i) => `<div class="row-card">${badge(i, 46)}<b class="grow" style="color:${r.color}">${r.name}</b></div>`).reverse().join('')}</div>
+  <p class="note">Los umbrales son estimaciones orientativas de Forja, no una estadística oficial.</p>`, {title: 'Rangos'});
 
 ACT.muscle = el => {
   const m = el.dataset.m, {best, muscles} = stats(), r = muscles[m];
@@ -625,6 +621,18 @@ function readBackup(text) {
   return {date: date(raw.date), profile, routines, workouts};
 }
 let pendingBackup = null;
+/* Aviso de copia: solo donde los datos viven en este dispositivo. Se guarda cuándo toca volver a avisar. */
+const DAY = 864e5;
+function remindBackup(days) { try { localStorage.setItem('forja.avisoCopia', Date.now() + days * DAY); } catch (e) {} }
+function backupDue() {
+  if (window.claude || Store.mode !== 'local' || !S.workouts.length) return false;
+  try {
+    const at = +localStorage.getItem('forja.avisoCopia');
+    if (!at) remindBackup(14);
+    return at > 0 && Date.now() > at;
+  } catch (e) { return false; }
+}
+ACT['backup-later'] = () => { remindBackup(3); render(); };
 ACT.backup = () => {
   pendingBackup = null;
   openSheet(`${S.profile ? `<p class="muted">${window.claude ? 'Copia tu perfil, tus rutinas y tus entrenos. Luego pega el texto en la otra versión de Forja para pasarlos.' : 'Guarda tu perfil, tus rutinas y tus entrenos en un archivo. Con él los recuperas en otro móvil.'}</p>
@@ -634,11 +642,11 @@ ACT.backup = () => {
     <p class="muted">Se añade lo que te falte. No borra nada.</p>
     <label class="btn block">Elegir archivo<input type="file" accept=".json,.txt,application/json,text/plain" class="vh" data-onchange="backup-file"></label>
     <label class="field"><span>O pega aquí el texto de la copia</span><textarea id="backupText" rows="3" autocapitalize="off" autocorrect="off" spellcheck="false" data-oninput="backup-text"></textarea></label>
-    <div id="backupResult"></div>`, {title: 'Copia de seguridad'});
+    <div id="backupResult"></div>`, {title: 'Copia de seguridad', onClose: () => { if ($('.remind') && !backupDue()) render(); }});
 };
 ACT['backup-copy'] = async () => {
   const text = backupText();
-  try { await navigator.clipboard.writeText(text); toast('Copia lista. Pégala donde quieras guardarla.'); }
+  try { await navigator.clipboard.writeText(text); remindBackup(14); toast('Copia lista. Pégala donde quieras guardarla.'); }
   catch (e) { // sin permiso para el portapapeles: se deja seleccionada para copiarla a mano
     const box = $('#backupText');
     box.value = text; box.focus(); box.select(); toast('Mantén pulsado el texto y elige Copiar.');
@@ -647,11 +655,11 @@ ACT['backup-copy'] = async () => {
 ACT['backup-save'] = async () => {
   const name = `forja-copia-${dayKey(new Date())}.json`, file = new File([backupText()], name, {type: 'application/json'});
   if (navigator.canShare?.({files: [file]})) {
-    try { return await navigator.share({files: [file]}); }
+    try { await navigator.share({files: [file]}); return remindBackup(14); }
     catch (e) { if (e.name === 'AbortError') return; }
   }
   const link = Object.assign(document.createElement('a'), {href: URL.createObjectURL(file), download: name});
-  link.click();
+  link.click(); remindBackup(14);
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 };
 CHANGE['backup-file'] = async el => { const file = el.files?.[0]; if (file) showBackup(await file.text()); };

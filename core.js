@@ -119,10 +119,6 @@ function rankInfo(v) {
     progress: i >= 8 ? 1 : clamp(v * 3 - Math.floor(v * 3 + 1e-9), 0, 1)
   };
 }
-function percentile(v) {
-  const i = clamp(Math.floor(v), 0, 8);
-  return Math.round(i >= 8 ? PERCENTILES[8] : PERCENTILES[i] + (PERCENTILES[i + 1] - PERCENTILES[i]) * (v - i));
-}
 function loadStep(ex) {
   if (units() === 'lb') return fromUnit(ex.eq === 'maquina' || ex.eq === 'polea' ? 10 : 5);
   return ex.eq === 'maquina' || ex.eq === 'polea' ? 5 : ex.eq === 'mancuernas' ? 2 : 2.5;
@@ -211,15 +207,19 @@ function trainedDaysByWeek(workouts) {
   }
   return map;
 }
-function streakWeeks(workouts, goal) {
-  const map = trainedDaysByWeek(workouts);
-  let week = weekStart(new Date()), n = 0;
-  const met = w => (map.get(dayKey(w))?.size || 0) >= goal;
-  if (met(week)) n++;
-  week = addDays(week, -7);
-  while (met(week)) { n++; week = addDays(week, -7); }
-  return n;
+/* Racha: semanas en las que cumples tu meta. Una semana fallada suelta no la corta; dos seguidas, sí. */
+function streakRuns(workouts, goal) {
+  const map = trainedDaysByWeek(workouts), met = w => (map.get(dayKey(w))?.size || 0) >= goal, now = weekStart(new Date());
+  const first = workouts.reduce((m, w) => w.date < m ? w.date : m, new Date().toISOString());
+  let run = 0, missed = 0, best = 0;
+  for (let w = weekStart(new Date(first)); w <= now; w = addDays(w, 7)) {
+    if (met(w)) { run++; missed = 0; }
+    else if (dayKey(w) !== dayKey(now) && ++missed > 1) run = 0; // la semana en curso aún se puede cumplir
+    best = Math.max(best, run);
+  }
+  return {run, best};
 }
+const streakWeeks = (workouts, goal) => streakRuns(workouts, goal).run;
 
 function makeRoutines(list, source) {
   return list.map(([name, items], i) => ({
